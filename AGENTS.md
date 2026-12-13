@@ -1,6 +1,6 @@
-# Shared Testing implementation and acceptance contract
+# Shared Testing acceptance requirements
 
-Build the existing project, not a replacement project. Preserve public landing pages and reviewed role-specific designs. Read all documents in docs/ before changing application code; later explicit requirements override earlier proposals. Use fictional data only until production readiness is separately approved. No live registration, messages, payments or tax identifiers in the demo.
+Preserve public landing pages and reviewed role-specific designs. Later approved requirements override earlier proposals. Use fictional data only until production readiness is separately approved. No live registration, messages, payments or tax identifiers in the demo.
 
 Implement in one integrated development branch, with automated tests and migrations. Use a conventional Node LTS server with PostgreSQL for persistent data, server-side authorization, secure session cookies, CSRF protection, input validation, parameterized queries, password hashing and rate limits. Use environment variables for secrets; never commit secrets. Use private object storage for evidence, signed access, MIME/size validation and authorization. Document configuration and provide a local development mode. Existing static Render preview stays available; deploy the integrated application as a separate staging web service when tests pass. Do not provision paid resources without explicit approval.
 
@@ -18,4 +18,4 @@ Acceptance test order:
 11. Tax reporting ledger and year-specific threshold configuration, simulated W9 status only, no real tax identifiers or filing. Future staffing feature remains documented, not a live job system.
 12. Accessibility, mobile, concurrency, error handling, security tests, restart persistence, deployment smoke tests and complete end-to-end scenarios.
 
-Do not mark an acceptance test passed without execution evidence. Report remaining blockers, exact commands and test results. Implement all approved requirements, including those not repeated in this outline. Never silently replace approved business rules with defaults. Keep the public demo clearly labeled; production go-live requires separate approval.
+Do not mark an acceptance test passed without execution evidence. Implement all approved requirements, including those not repeated in this outline. Never silently replace approved business rules with defaults. Keep the public demo clearly labeled; production go-live requires separate approval.

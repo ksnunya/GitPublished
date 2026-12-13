@@ -14,7 +14,7 @@ node --env-file=.env db/seed.mjs
 node --env-file=.env server.mjs
 ```
 
-Open `http://localhost:3000/staging.html` and use `tester@example.test`, `developer@example.test`, or `admin@example.test` with the corresponding configured password. Seeding creates missing accounts and leaves existing passwords untouched. Run `npm test` for unit tests and `node --env-file=.env db/check.mjs` for a PostgreSQL integration check using rolled-back fixtures. These are independent of the sequential acceptance checks in `AGENTS.md`.
+Open `http://localhost:3000/staging.html` and use `tester@example.test`, `developer@example.test`, or `admin@example.test` with the corresponding configured password. Seeding creates missing accounts and leaves existing passwords untouched. Run `npm test` for unit tests and `node --env-file=.env db/check.mjs` for a PostgreSQL integration check using rolled-back fixtures. These checks do not replace end-to-end acceptance testing.
 
 ## Render staging
 
@@ -48,19 +48,4 @@ The staging administrator health center groups sanitized browser, API, submissio
 The visual-theme commits remain [preview](https://github.com/ksnunya/shared-testing/commit/f58521ccc6fd4f0ed9f7a8212e953523e6c06204) and [staging](https://github.com/ksnunya/shared-testing/commit/b2d882a60f532106793fed968460d97c1b91da3e). Earlier contrast checks met 4.5:1 for tested combinations. The screenshot capture script was repaired, but its latest sandbox run produced zero new screenshots because Chromium launch and destination-folder access were blocked. Existing captures were preserved.
 
 These results are from the development report, not a live CI badge or independent certification. The referenced GitHub commit was confirmed to exist. Public preview interactions are not proof of persistent survey storage. Production registration, actual financial transactions and tester payout settlement remain disabled.
-
-### Portfolio release checklist
-
-- [ ] Pay for Scrimba subscription
-- [ ] Complete and review orientation videos
-- [ ] Create advertising video with QR code
-- [ ] Download and integrate videos (owner marked complete in chat checklist; integration artifacts not independently verified)
-- [ ] Add our applications through the admin workspace
-- [ ] Create our sample evaluation campaigns
-- [ ] Verify public feedback surveys and community interest collection
-- [ ] Perform final browser walkthroughs
-- [x] Update GitHub README with latest results
-- [ ] Publish portfolio links
-
-Paid video work and formal portfolio publication are on hold pending funding. The owner has deferred adding portfolio applications until the other preparation is substantially underway or complete. No portfolio applications or campaigns were added in the reported staging update. Public feedback collection must be verified before advertising it as persistent.
 
