@@ -20,15 +20,9 @@ Acceptance test order:
 
 Do not mark an acceptance test passed without execution evidence. Implement all approved requirements, including those not repeated in this outline. Never silently replace approved business rules with defaults. Keep the public demo clearly labeled; production go-live requires separate approval.
 
-Implement the temporary referral promotion in docs/referral-promotion.md, disabled by default, with separate budget, qualification, idempotency, ledger and acceptance tests. Do not enable actual bonuses until approved.
-
-Referral promotion update: the referring tester has only their initial 30 days following account activation to refer a new tester and have that tester join a campaign. Maximum two qualifying referrals per membership, not two every month. $5 per qualifying referral plus eligible earnings match during the referred tester's own first 30 days. See docs/referral-promotion.md for qualification, cutoff and settlement rules. No live promotion until funded and enabled.
-
-Latest referral clarification supersedes first-campaign-only wording: each referred member has a separate 30-day earnings window from their own activation. No new match accrues after that cutoff; already earned unpaid or in-review amounts remain eligible for later verified settlement. Referrer must refer and referred member must enroll within referrer's initial 30 days; maximum two referrals. See referral-promotion.md.
+Internal cash referral promotions are excluded from the current product scope.
 
 
-## Direct referrals only
-Referral rewards are single-level only. A tester may earn a $5 bonus and eligible earnings match only for their own direct qualifying referrals, subject to the existing two-referral limit and 30-day windows. If a referred tester refers another person, only that direct referrer can qualify for rewards from the new referral. No upstream, indirect, multi-level or downstream referral rewards, commissions or earnings matches. Match eligible campaign compensation only; never match referral bonuses or matched earnings received by the referred tester. Example: Tester 1010 refers 1024, and 1024 refers 1036. Tester 1010 may receive rewards based on 1024's eligible campaign work only; 1010 receives nothing from 1036's work or 1024's referral rewards.
 
 
 ## External opportunities
@@ -167,7 +161,7 @@ All campaign categories and distribution platforms require a minimum individual 
 ## Tester privacy and noncompetitive progress
 
 ## Tester Docs and orientation acknowledgment
-Tester Docs shows the video acknowledgment with required initials, verified account email and explicit agreement, plus privacy/terms links. Move explanatory campaign, referral examples and AI evaluation walkthroughs into the orientation video and transcript; do not display them as long Docs pages. Follow docs/tester-orientation-material.md. Require verified full playback, acknowledgment and orientation survey before first enrollment. Store a versioned, access-controlled acknowledgment record and provide a copy. No actual signature collection or enrollment in public demo. Future inactive referral promotion is illustrative only.
+Tester Docs shows the video acknowledgment with required initials, verified account email and explicit agreement, plus privacy/terms links. Move explanatory campaign and AI evaluation walkthroughs into the orientation video and transcript; do not display them as long Docs pages. Follow docs/tester-orientation-material.md. Require verified full playback, acknowledgment and orientation survey before first enrollment. Store a versioned, access-controlled acknowledgment record and provide a copy. No actual signature collection or enrollment in public demo. Future inactive referral promotion is illustrative only.
 
 ## Completed video acknowledgment image
 Upon successful authenticated, verified video completion and acknowledgment submission, automatically render a deterministic PNG image of the completed acknowledgment from the immutable server record (not AI-generated or a manually editable screenshot). Include tester ID, initials, verified email, exact acknowledgment statement, UTC completion timestamp, video/version ID and acknowledgment record ID. Make the image available in the tester's private Docs with view/download access and retain a copy in the access-controlled tester record archive organized by immutable tester ID. Preserve an integrity hash, audit history and idempotent generation; do not generate a completion image before actual acknowledgment. Never commit actual signatures, email addresses or acknowledgment images to the public GitHub repository or publicly accessible storage. GitHub may contain source, templates and clearly fictional samples only. Private encrypted storage and authorized administrative access are required; any separate private repository archival option must be explicitly approved and assessed before use. Backend image generation, verified playback, signature persistence and secure archival remain implementation tasks.

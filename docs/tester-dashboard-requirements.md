@@ -70,24 +70,6 @@ Add a dedicated Docs section to tester navigation, containing platform guides, c
 
 
 
-## Referral example: membership dates and sample payout
-
-All dates and amounts below are illustrative. Assume the temporary promotion is active and funded. The referring tester activates their account on January 1 at 9:00 AM UTC. Their referral eligibility expires January 31 at 9:00 AM UTC. They refer Tester 1024 on January 15 at 9:00 AM UTC, when Tester 1024 activates their account. Tester 1024 joins a campaign January 18, within the referrer's eligibility period, qualifying the referrer for the $5 bonus. Tester 1024's own matching earnings period runs January 15 at 9:00 AM UTC through February 14 at 9:00 AM UTC (exclusive). The referrer's January 31 cutoff prevents new referrals but does not terminate this already qualified match.
-
-| Date earned | Referred tester's earnings | Status at February 14 cutoff | Referrer's match |
-| --- | ---: | --- | ---: |
-| January 24 | $15.00 | Paid | $15.00 |
-| February 3 | $25.00 | Approved, unpaid | $25.00 after verified settlement |
-| February 12 | $20.00 | Under review | $20.00 if approved and paid |
-| February 16 | $30.00 | Earned after cutoff | $0.00 |
-
-Sample payout assumes all three eligible earnings amounts are ultimately approved and paid. The referred tester receives their own $60 of eligible campaign compensation, plus their later $30 campaign compensation normally. The referring tester receives $5 referral bonus plus $60 earnings match, for a total of $65. Example payout breakdown: $20 ($5 bonus + $15 match) after the first eligible campaign settles; $25 after the approved unpaid earnings settle; $20 after the reviewed earnings are approved and settle. No match on the February 16 earnings. No double payment of previously matched amounts. The maximum remains two qualifying referrals per referrer. Review or settlement after the cutoff does not extend the earnings period. Rejected earnings do not qualify. The dates of actual bonus disbursement depend on verified settlement and final payout rules; this example is not a promise of earnings or payment on a particular date.
-
-
-## Direct referrals only
-Referral rewards are single-level only. A tester may earn a $5 bonus and eligible earnings match only for their own direct qualifying referrals, subject to the existing two-referral limit and 30-day windows. If a referred tester refers another person, only that direct referrer can qualify for rewards from the new referral. No upstream, indirect, multi-level or downstream referral rewards, commissions or earnings matches. Match eligible campaign compensation only; never match referral bonuses or matched earnings received by the referred tester. Example: Tester 1010 refers 1024, and 1024 refers 1036. Tester 1010 may receive rewards based on 1024's eligible campaign work only; 1010 receives nothing from 1036's work or 1024's referral rewards.
-
-
 ## External opportunities
 Implement the separate Other Opportunities tester menu and administrator-managed listings described in docs/external-opportunities.md. No active external referral URLs until supplied and verified.
 
@@ -124,7 +106,7 @@ Each crash workflow step opens its relevant modal: report intake, report review/
 Make paid and pending totals on Overview clickable and open corresponding earnings filters. Earnings provides all, paid, pending payment and under review views; individual records open a compact campaign/payment timeline with IDs, amount, status, completion, review deadline, initiation deadline and confirmed receipt. Compute totals from matching records, exclude under-review work from paid and pending, and preserve filters and selected payment on refresh. Payment concern opens Support with campaign/payment reference. Demo records are fictional; real payment states require verified ledger and settlement integration.
 
 ## Tester Docs and orientation acknowledgment
-Tester Docs shows the video acknowledgment with required initials, verified account email and explicit agreement, plus privacy/terms links. Move explanatory campaign, referral examples and AI evaluation walkthroughs into the orientation video and transcript; do not display them as long Docs pages. Follow docs/tester-orientation-material.md. Require verified full playback, acknowledgment and orientation survey before first enrollment. Store a versioned, access-controlled acknowledgment record and provide a copy. No actual signature collection or enrollment in public demo. Future inactive referral promotion is illustrative only.
+Tester Docs shows the video acknowledgment with required initials, verified account email and explicit agreement, plus privacy/terms links. Move explanatory campaign and AI evaluation walkthroughs into the orientation video and transcript; do not display them as long Docs pages. Follow docs/tester-orientation-material.md. Require verified full playback, acknowledgment and orientation survey before first enrollment. Store a versioned, access-controlled acknowledgment record and provide a copy. No actual signature collection or enrollment in public demo. Future inactive referral promotion is illustrative only.
 
 ## PDF document library
 Additional tester-facing documents will be added to Docs as actual PDF files, with concise document titles, version/date, and View PDF and Download PDF controls. Do not reproduce lengthy instructional material as dashboard page text. Keep the orientation acknowledgment as a separate interactive form. Restrict campaign-specific or private documents to authorized users; only approved public PDFs may be served publicly. Add documents as approved; no placeholder or fictional PDF files required.
