@@ -178,7 +178,10 @@ function surveyBuilder(campaigns, categories) {
     title.value = current?.title ?? '';
     readers.length = 0;
     questions.replaceChildren();
-    const editable = current?.questions.filter(question => !question.locked) ?? [];
+    const editable = current?.questions.filter(question => !question.locked) ?? [
+      ...starterQuestions,
+      { prompt: 'Do you have an alternative name suggestion for this application?', type: 'text', category: 'user experience', required: false, evidence: 'not requested', choices: [] },
+    ];
     for (let i = 0; i < Math.min(7, Math.max(5, editable.length)); i++) {
       addQuestion(editable[i] ?? starterQuestions[i], i >= 5);
     }
