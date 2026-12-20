@@ -1,6 +1,16 @@
 <img src="branding/icon.webp" alt="Shared Testing app icon" width="100" />
 
-# Shared Testing
+# GitPublished
+
+## Volunteer testing
+
+Initial GitPublished testing is voluntary and unpaid for testers and developers.
+
+Appeal It, Explain It and Creator Cash are here to help us test GitPublished’s workflows. We plan to feature them in future campaigns. Testing the apps themselves now is optional, unpaid and greatly appreciated.
+
+Use only fictional information. All amounts are examples. No real payments are enabled. We’ll announce future paid campaigns separately with their own terms.
+
+The browser demo tests GitPublished workflows. It does not run Android apps. When APKs are available, each download will link directly to the app’s own GitHub release. No APK is offered here yet.
 
 **Community software testing marketplace | Portfolio project | Active development**
 
