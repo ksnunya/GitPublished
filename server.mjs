@@ -36,6 +36,7 @@ if (!secure && !['localhost', '127.0.0.1'].includes(new URL(origin).hostname)) {
 }
 const cookieName = secure ? '__Host-st_session' : 'st_session';
 const publicFiles = new Set([
+  'terms.html','admin-demo.html','developer-profile-demo.html','community-demo.html',
   'index.html', 'developers.html', 'testers.html', 'privacy-policy.html',
   'developer-demo.html', 'tester-demo.html', 'staging.html', 'staging.js',
   'survey-template.mjs',
@@ -117,7 +118,11 @@ const server = createServer(async (request, response) => {
     }
     const file = path === '/' ? 'index.html' : path.slice(1);
     if (request.method === 'GET' && publicFiles.has(file)) {
-      const content = await readFile(new URL(file, import.meta.url));
+      let content = await readFile(new URL(file, import.meta.url));
+      if(file.endsWith('.html') && file!=='staging.html'){
+        content=content.toString('utf8').replace('<link rel="stylesheet" href="accessibility.css">','')
+          .replace('<head>','<head><script src="/error-reporting.js"></script>');
+      }
       response.writeHead(200, {
         'content-type': file.endsWith('.css') ? 'text/css; charset=utf-8'
           : /\.m?js$/.test(file) ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8',

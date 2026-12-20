@@ -102,7 +102,65 @@ try {
     VALUES ($1, 'Synthetic SQL check', 'Web', '0.0.1', 'Fixture only', 'Browser', 'Fixture only',
       10, 1, 2500, now() + interval '4 days', 'published', $2) RETURNING id`,
   [application.rows[0].id, `integration-${randomUUID()}`]);
-  const enrollment = await client.query('SELECT * FROM join_campaign($1, $2)', [testerId, campaign.rows[0].id]);
+  const database = rollbackFixtureDatabase(client);
+  const developer = { id: developerId, role: 'developer' };
+  const participant = { id: testerId, role: 'tester' };
+  const adminId = randomUUID();
+  const administrator = { id: adminId, role: 'administrator' };
+  await client.query(`INSERT INTO account (id, role, email, password_hash, verified_at)
+    VALUES ($1, 'administrator', $2, 'integration-fixture', now())`, [adminId, `${adminId}@example.test`]);
+  const campaignId = campaign.rows[0].id;
+  const call = (actor, api, data) => dispatch(database,actor,'/api/'+api,data===undefined?'GET':'POST',data??{});
+  const currentTerms = () => dispatch(database,participant,'/api/terms','GET',{campaignId});
+  const doc = await currentTerms();
+  await assert.rejects(call(participant,'join',{campaignId}),{status:400});
+  await assert.rejects(call(developer,'join',{campaignId,accepted:true,...doc}),{status:403});
+  await assert.rejects(call(participant,'join',{campaignId,accepted:true,...doc,version:'old'}),{status:409});
+  const joined=await call(participant,'join',{campaignId,accepted:true,...doc});
+  const enrollment={rows:[joined]};
+  const enrollmentId=joined.id;
+  const other={id:randomUUID(),role:'developer'};
+  await client.query("INSERT INTO account(id,role,email,password_hash,verified_at) VALUES($1,'developer',$2,'fixture',now())",[other.id,other.id+'@example.test']);
+  const associations=await call(participant,'cases/options');
+  assert.ok(associations.some(a=>a.enrollment_id===enrollmentId&&a.developer_id===developerId));
+  const requestCase={kind:'support',category:'technical issue',details:'Synthetic browser interface problem',enrollmentId,campaignId,developerId};
+  await assert.rejects(call(participant,'cases',{...requestCase,recipient:'both',developerId:other.id}),{status:403});
+  await assert.rejects(call(participant,'cases',{...requestCase,recipient:'developer',campaignId:randomUUID()}),{status:403});
+  for(const recipient of ['administrator','developer','both']){
+    const ticket=await call(participant,'cases',{...requestCase,recipient});
+    for(const actor of [developer,administrator,other]){
+      const expected=actor!==other&&(recipient==='both'||recipient===actor.role);
+      const visible=(await call(actor,'cases')).some(c=>c.id===ticket.id);
+      assert.equal(visible,expected);
+      const notice=await client.query('SELECT 1 FROM notification WHERE recipient_id=$1 AND subject=$2',[actor.id,'Case '+ticket.id+' · Submitted']);
+      assert.equal(notice.rowCount,Number(expected));
+      const reply=call(actor,'cases/reply',{caseId:ticket.id,message:'Synthetic test reply'});
+      if(expected)await reply;else await assert.rejects(reply,{status:404});
+    }
+    const thread=(await call(participant,'cases')).find(c=>c.id===ticket.id);
+    assert.equal(thread.replies.length,recipient==='both'?2:1);
+    assert.equal(thread.status,'awaiting response');
+    if(recipient==='developer')await assert.rejects(call(administrator,'cases/decision',{caseId:ticket.id,status:'closed',reason:'Out of scope'}),{status:404});
+  }
+  await assert.rejects(call(other,'terms/propose',{campaignId,body:'Not my application'}),{status:404});
+  const unsafe=await call(developer,'terms/propose',{campaignId,body:'Make a purchase'});
+  const approve={id:unsafe.id,state:'approved',reason:'Review fixture',safe:true};
+  await assert.rejects(call(developer,'terms/review',approve),{status:403});
+  await assert.rejects(call(administrator,'terms/review',approve),{status:400});
+  await call(administrator,'terms/review',{...approve,state:'rejected'});
+  const proposal=await call(developer,'terms/propose',{campaignId,body:'Use the fictional demo records'});
+  await call(administrator,'terms/review',{...approve,id:proposal.id});
+  const updated=await currentTerms();
+  assert.notEqual(updated.version,doc.version);
+  assert.equal((await call(participant,'assignments'))[0].state,'terms required');
+  await assert.rejects(call(participant,'terms/accept',{...doc,enrollmentId,campaignId,accepted:true}),{status:409});
+  await call(participant,'terms/accept',{...updated,enrollmentId,campaignId,accepted:true});
+  assert.equal((await call(participant,'terms/history')).length,2);
+  await assert.rejects(call(developer,'terms/history'),{status:403});
+  await client.query('SAVEPOINT locked_terms');
+  await assert.rejects(client.query("UPDATE accepted_terms SET snapshot='changed' WHERE enrollment_id=$1",[enrollmentId]),{code:'P0001'});
+  await client.query('ROLLBACK TO SAVEPOINT locked_terms');
+  console.log('Terms revisions, immutable history, role boundaries and all support routes verified.');
   assert.equal(enrollment.rows[0].contracted_cents, 2500);
   await client.query('SAVEPOINT verify_constraints');
   await assert.rejects(client.query('UPDATE enrollment SET contracted_cents = 0 WHERE id = $1',
@@ -113,15 +171,7 @@ try {
   await client.query('ROLLBACK TO SAVEPOINT verify_constraints');
   await client.query('RELEASE SAVEPOINT verify_constraints');
   console.log('PostgreSQL check and foreign key constraints verified.');
-  const database = rollbackFixtureDatabase(client);
-  const developer = { id: developerId, role: 'developer' };
-  const participant = { id: testerId, role: 'tester' };
-  const adminId = randomUUID();
-  const administrator = { id: adminId, role: 'administrator' };
-  await client.query(`INSERT INTO account (id, role, email, password_hash, verified_at)
-    VALUES ($1, 'administrator', $2, 'integration-fixture', now())`, [adminId, `${adminId}@example.test`]);
-  const campaignId = campaign.rows[0].id;
-  const enrollmentId = enrollment.rows[0].id;
+
   const { rows: [survey] } = await client.query(`INSERT INTO survey (campaign_id, title, position, questions, template_revision)
     VALUES ($1, 'Synthetic survey check', 1, $2, 1) RETURNING id`, [campaignId, JSON.stringify(starterQuestions)]);
   const identifiers = { surveyId: survey.id, enrollmentId };

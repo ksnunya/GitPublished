@@ -417,6 +417,16 @@ async function showDocs(administrator) {
   element('h2', 'Docs', actions);
   const search = element('input', '', element('label', 'Search documentation', actions));
   search.type = 'search';
+  if((await request('account')).role==='tester'){
+    element('h3','Accepted Campaign Terms',actions);
+    const history=await request('terms/history');
+    if(!history.length)element('p','No accepted campaign terms.',actions);
+    for(const entry of history){
+      const row=element('details','',actions);
+      element('summary',entry.campaign_id+' · '+new Date(entry.accepted_at).toLocaleString(),row);
+      element('pre','Version '+entry.version+'\n'+entry.snapshot,row);
+    }
+  }
   const documents = await request('docs');
   const listings = element('div', '', actions);
   function render() {
@@ -462,6 +472,112 @@ function crashForm(assignments) {
   });
 }
 
+function choice(parent,label,items) {
+  const select=element('select','',element('label',label+' ',parent));
+  for (const [value,name] of items) element('option',name,select).value=value;
+  return select;
+}
+
+async function support(role) {
+  actions.replaceChildren();
+  button('Back',actions,load);
+  element('h2','Support',actions);
+  if(role!=='administrator'){
+    const options=role==='tester'?await request('cases/options'):[];
+    const panel=element('section','',actions);
+    const recipient=choice(panel,'Recipient',[['administrator','Administrator'],
+      ...(role==='tester'?[['developer','Developer'],['both','Both']]:[])]);
+    const developers=new Map(options.map(c=>[c.developer_id,c.name+' · '+c.developer_id.slice(0,8)]));
+    const developer=choice(panel,'Developer',[['','Select a Developer'],...developers]);
+    const campaign=choice(panel,'Campaign',[]);
+    function filter(){
+      const routed=recipient.value!=='administrator';
+      developer.parentElement.hidden=!routed;
+      campaign.replaceChildren();
+      element('option',routed?'Select a Campaign':'No Campaign',campaign).value='';
+      campaign.disabled=routed&&!developer.value;
+      for(const row of options.filter(o=>!routed||o.developer_id===developer.value)){
+        element('option',row.title+' · '+row.enrollment_id.slice(0,8),campaign).value=row.enrollment_id;
+      }
+    }
+    recipient.onchange=()=>{developer.value='';filter();};
+    developer.onchange=filter;
+    filter();
+    const category=choice(panel,'Reason',['app access','technical issue','campaign clarification','account','payment information','inappropriate content','other'].map(t=>[t,t]));
+    const details=element('textarea','',element('label','Details · Fictional information only',panel));
+    button('Submit Request',panel,async()=>{
+      const selected=options.find(o=>o.enrollment_id===campaign.value);
+      if(recipient.value!=='administrator'&&(!selected||selected.developer_id!==developer.value))
+        throw Error('Select a developer and one of their campaigns.');
+      await request('cases',{kind:'support',category:category.value,recipient:recipient.value,
+        developerId:developer.value,campaignId:selected?.campaign_id,enrollmentId:selected?.enrollment_id,details:details.value});
+      await support(role);
+    });
+  }
+  for(const ticket of await request('cases')){
+    const panel=element('section','',actions);
+    element('h3','#'+ticket.id+' · '+ticket.category+' · '+ticket.status,panel);
+    element('p','Recipient: '+ticket.recipient+(ticket.enrollment_id?' · Assignment '+ticket.enrollment_id.slice(0,8):''),panel);
+    element('p',ticket.details,panel);
+    for(const r of ticket.replies) element('p',r.role+' · '+new Date(r.created_at).toLocaleString()+' — '+r.message,panel);
+    if(ticket.status==='closed') continue;
+    const text=element('textarea','',element('label','Reply or decision reason',panel));
+    button('Reply',panel,async()=>{await request('cases/reply',{caseId:ticket.id,message:text.value});await support(role);});
+    if(role==='administrator'||(role==='developer'&&!ticket.mine&&ticket.recipient==='developer')){
+      const state=choice(panel,'Status',['under review','awaiting response','resolved','closed'].map(t=>[t,t]));
+      button('Update Status',panel,async()=>{await request('cases/decision',{caseId:ticket.id,status:state.value,reason:text.value});await support(role);});
+    }
+  }
+}
+
+async function reviewTerms(campaignId,enrollmentId){
+  const doc=await request('terms?campaignId='+encodeURIComponent(campaignId));
+  actions.replaceChildren();
+  button('Back',actions,load);
+  element('h2','Campaign Terms and Conditions',actions);
+  element('pre',doc.snapshot,actions);
+  const label=element('label','',actions);
+  const accept=element('input','',label);
+  accept.type='checkbox';accept.checked=false;
+  label.append(' I accept these terms for this campaign.');
+  const submit=button(enrollmentId?'Accept and Continue':'Accept and Join',actions,async()=>{
+    if(!accept.checked) throw Error('Explicit acceptance is required.');
+    await request(enrollmentId?'terms/accept':'join',{campaignId,enrollmentId,...doc,accepted:true});
+    await load();
+  });
+  submit.disabled=true;
+  accept.onchange=()=>{submit.disabled=!accept.checked;};
+}
+
+async function campaignRules(role,campaigns){
+  actions.replaceChildren();
+  button('Back',actions,load);
+  element('h2','Campaign Terms and Conditions',actions);
+  if(role==='developer'){
+    const select=choice(actions,'Campaign',campaigns.filter(c=>c.state!=='ended').map(c=>[c.id,c.title]));
+    const body=element('textarea','',element('label','Optional instructions. Leave blank to remove prior additions after review.',actions));
+    button('Submit for Review',actions,async()=>{
+      await request('terms/propose',{campaignId:select.value,body:body.value});
+      await campaignRules(role,campaigns);
+    });
+  }
+  for(const p of await request('terms/proposals')){
+    const section=element('section','',actions);
+    element('h3',p.title+' · '+p.state,section);
+    element('pre',p.body||'Remove additional terms',section);
+    if(p.decision) element('p',p.decision,section);
+    if(role!=='administrator'||p.state!=='pending')continue;
+    element('pre',(await request('terms?campaignId='+p.campaign_id)).snapshot,section);
+    const reason=element('textarea','',element('label','Decision reason',section));
+    const safe=element('input','',element('label','Checked for sensitive data, purchases, compensation conflicts and safety violations',section));
+    safe.type='checkbox';
+    for(const state of ['approved','rejected'])button(state==='approved'?'Approve':'Reject',section,async()=>{
+      await request('terms/review',{id:p.id,state,reason:reason.value,safe:safe.checked});
+      await campaignRules(role,campaigns);
+    });
+  }
+}
+
 async function load() {
   const account = await request('account');
   signin.hidden = true;
@@ -492,6 +608,21 @@ async function load() {
     }
   });
   const campaigns = await request('campaigns');
+  button('Support',navigation,()=>support(account.role));
+  if(account.role!=='tester') button('Campaign Terms',navigation,()=>campaignRules(account.role,campaigns));
+  else {
+    button('Orientation',navigation,async()=>{
+      actions.replaceChildren();button('Back',actions,load);
+      element('h2','Volunteer Testing Notice',actions);
+      for(const line of ["Initial GitPublished testing is voluntary and unpaid for testers and developers.","Appeal It, Explain It and Creator Cash are here to help us test GitPublished’s workflows. We plan to feature them in future campaigns. Testing the apps themselves now is optional, unpaid and greatly appreciated.","Use only fictional information. All amounts are examples. No real payments are enabled. We’ll announce future paid campaigns separately with their own terms."])element('p',line,actions).className='notice';
+    });
+    button('Other Opportunities',navigation,async()=>{
+      actions.replaceChildren();button('Back',actions,load);
+      element('h2','Other Opportunities',actions);
+      element('p','Learn web development, JavaScript and Python through free interactive projects and certification paths.',actions);
+      element('a','Visit freeCodeCamp',actions).href='https://www.freecodecamp.org/';
+    });
+  }
   button(account.role === 'tester' ? 'My survey history' : 'Submitted surveys', navigation,
     () => surveyArchive(account.role, account.role === 'tester' ? [] : campaigns));
   if (account.role === 'tester') element('p', 'Testers rated below 4.0 can join 3 new campaigns per official week. A rating of 4.0 or higher qualifies for additional joins. There is no simultaneous activity limit.', actions);
@@ -545,8 +676,7 @@ async function load() {
     }
     if (account.role === 'tester' && campaign.state === 'published') {
       button(`Join ${campaign.title}`, campaignSection, async () => {
-        await request('join', { campaignId: campaign.id });
-        await load();
+        await reviewTerms(campaign.id);
       });
     }
   }
@@ -599,7 +729,12 @@ async function load() {
     const assignments = await request('assignments');
     const section = element('section', '', actions);
     element('h2', 'My testing assignments', section);
+    const waiting=new Set();
     for (const row of assignments) {
+      if(row.state==='terms required'){
+        if(!waiting.has(row.id)) button('Review Updated Terms — '+row.title,section,()=>reviewTerms(row.campaign_id,row.id));
+        waiting.add(row.id);continue;
+      }
       element('p', `${row.title} · ${row.state} · ${row.survey_title || 'Survey pending'}`, section);
       if (row.questions && !row.submitted_at && row.state === 'active') {
         button('Open survey', section, () => openSurvey(row));
@@ -780,3 +915,29 @@ if (csrf) load().catch(error => {
   else report(error);
 });
 
+
+
+(() => {
+ const controls='h1,h2,h3,h4,button,summary,legend,nav a,a.action,[role="tab"],.st-node>strong,title';
+ const minor=/^(a|an|and|as|at|by|for|from|in|of|on|or|the|to|with)$/i;
+ function format(el){
+   if(!el.matches(controls)||el.closest('[contenteditable],.app-heading,.app-info,.identity')||el.querySelector('input,textarea'))return;
+   for(const part of el.childNodes){
+     if(part.nodeType!==3||!/[a-z]/.test(part.data)||part.data.length>92||/https?:|@|[.!?]\s+\w/.test(part.data))continue;
+     const title=part.data.replace(/\b[A-Za-z]+(?:’s|'s)?\b/g,(word,index,str)=>{
+       if(/[A-Z]/.test(word.slice(1))||/^(freeCodeCamp|iOS|macOS|eBay)$/.test(word))return word;
+       if(index>0&&str.slice(0,index).trim()&&minor.test(word)&&/[a-z]/i.test(str.slice(index+word.length)))return word.toLowerCase();
+       return word[0].toUpperCase()+word.slice(1);
+     });
+     if(part.data!==title)part.data=title;
+   }
+ }
+ function refresh(root){
+   if(root.nodeType!==1)return;
+   format(root);root.querySelectorAll(controls).forEach(format);
+ }
+ refresh(document.documentElement);
+ new MutationObserver(records=>{for(const record of records){
+   format(record.target);record.addedNodes.forEach(refresh);
+ }}).observe(document.documentElement,{childList:true,subtree:true});
+})();

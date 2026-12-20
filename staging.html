@@ -16,7 +16,15 @@
     pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
   <script src="/staging.js" type="module"></script>
-<link rel="stylesheet" href="accessibility.css"></head>
+<link rel="stylesheet" href="accessibility.css"><style>
+main :is(h1,h2,h3,h4),dialog :is(h1,h2,h3),body :is(.notice,.gp-notice,[role=status],[role=alert]){text-align:center;overflow-wrap:anywhere}
+body :is(.notice,.gp-notice,[role=status],[role=alert]){max-width:min(100%,48rem);margin-inline:auto}
+main :is(table,nav,form) :is(h1,h2,h3,h4){text-align:start}
+main :is(.row,.between)>:is(h1,h2,h3){flex:1 1 100%;min-width:0}
+.gp-notice{padding:1rem;border-radius:12px;background:#142345;color:white;box-sizing:border-box;margin-block:1rem}
+.gp-notice p{color:inherit;margin:.5rem auto}
+#gp-support label{display:block;margin-block:.5rem}
+</style></head>
 <body>
   <header><a href="/">Shared Testing</a><h1>Staging workspace</h1><p>Synthetic accounts and data only.</p></header>
   <main>
