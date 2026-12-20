@@ -148,3 +148,29 @@ body :is(header, nav, [role="menu"], .menu) :is(a, button):focus-visible { outli
 body :is(header, nav, [role="menu"], .menu) a[style*="background"] {
   background: var(--st-nav-hover) !important;
 }
+
+/* Layered important rules keep page-specific button styles from overriding these states. */
+@layer button-contrast {
+  :is(button, [role="button"], a[style*="background"]) {
+    background: #142345 !important;
+    color: #fff !important;
+    border-color: #53678f !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  :is(button, [role="button"], a[style*="background"]):is(
+    :hover, :focus, :active, .active, [aria-current="page"],
+    [aria-pressed="true"], [aria-selected="true"]
+  ):not(:disabled, [aria-disabled="true"]) {
+    background: #243966 !important;
+    color: #ffe45c !important;
+    border-color: #ffe45c !important;
+  }
+  :is(button, [role="button"]):is(:disabled, [aria-disabled="true"]) {
+    background: #354559 !important;
+    cursor: not-allowed;
+  }
+  :is(button, [role="button"]) :is(span, small, strong, b, em) {
+    color: inherit !important;
+  }
+}
