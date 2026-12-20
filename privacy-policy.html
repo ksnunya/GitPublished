@@ -6,7 +6,15 @@ body{background:#f4e4dc url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2
 
 /* Shared Testing sitewide content width */
 main{box-sizing:border-box;width:100%;max-width:none;margin-inline:auto;padding-inline:24px;min-width:0;overflow-wrap:anywhere}main .grid>*{min-width:0}main .panel,main .card,main section,main article{min-width:0;max-width:100%}main table{max-width:100%}main .scroll{max-width:100%;overflow-x:auto}main input,main select,main textarea{max-width:100%;box-sizing:border-box}@media(max-width:650px){main{padding-inline:16px}}
-</style><link rel="stylesheet" href="accessibility.css"></head>
+</style><link rel="stylesheet" href="accessibility.css"><style>
+main :is(h1,h2,h3,h4),dialog :is(h1,h2,h3),body :is(.notice,.gp-notice,[role=status],[role=alert]){text-align:center;overflow-wrap:anywhere}
+body :is(.notice,.gp-notice,[role=status],[role=alert]){max-width:min(100%,48rem);margin-inline:auto}
+main :is(table,nav,form) :is(h1,h2,h3,h4){text-align:start}
+main :is(.row,.between)>:is(h1,h2,h3){flex:1 1 100%;min-width:0}
+.gp-notice{padding:1rem;border-radius:12px;background:#142345;color:white;box-sizing:border-box;margin-block:1rem}
+.gp-notice p{color:inherit;margin:.5rem auto}
+#gp-support label{display:block;margin-block:.5rem}
+</style></head>
 <body><header><a href="./">Shared Testing</a> / Privacy Policy</header><main><h1>Privacy Policy</h1><p>Effective December 5, 2026 · Updated December 8, 2026</p>
 <p class="notice">Shared Testing is currently under development. This policy describes our informational website today and the intended privacy practices of the planned testing marketplace. Registration, financial account connections, campaign funding and live payouts are not currently available.</p>
 <h2>1. Who we are</h2><p>Shared Testing is an independent software testing marketplace being developed to connect application developers with independent testers.</p>
@@ -23,4 +31,29 @@ main{box-sizing:border-box;width:100%;max-width:none;margin-inline:auto;padding-
 <h2>10. Privacy choices and requests</h2><p>Once accounts are available, users will have a way to request access, correction or deletion of personal information, subject to applicable law and required record retention. Stripe financial data permissions and disconnection requests will be handled using the applicable Stripe processes. We will publish a private business contact and request procedure before accepting registrations. Please do not post private information or payment details in public GitHub issues.</p>
 <h2>11. Children and eligibility</h2><p>The planned paid service will comply with applicable age, contractual and payment-provider eligibility rules. Eligibility and safeguards for minors will be established before registration opens. We do not currently collect registration information from anyone through this website.</p>
 <h2>12. Changes and contact</h2><p>We will update this policy as the marketplace is developed and before introducing new collection or payment functions. The current website is maintained through the <a href="https://github.com/ksnunya/shared-testing">Shared Testing public website repository</a>. A dedicated private privacy contact is pending and will be published before the service opens. Do not send sensitive information through the public repository.</p>
-</main><footer><a href="./">Return to Shared Testing</a></footer></body></html>
+</main><footer><a href="./">Return to Shared Testing</a></footer><script>
+(() => {
+ const controls='h1,h2,h3,h4,button,summary,legend,nav a,a.action,[role="tab"],.st-node>strong,title';
+ const minor=/^(a|an|and|as|at|by|for|from|in|of|on|or|the|to|with)$/i;
+ function format(el){
+   if(!el.matches(controls)||el.closest('[contenteditable],.app-heading,.app-info,.identity')||el.querySelector('input,textarea'))return;
+   for(const part of el.childNodes){
+     if(part.nodeType!==3||!/[a-z]/.test(part.data)||part.data.length>92||/https?:|@|[.!?]\s+\w/.test(part.data))continue;
+     const title=part.data.replace(/\b[A-Za-z]+(?:’s|'s)?\b/g,(word,index,str)=>{
+       if(/[A-Z]/.test(word.slice(1))||/^(freeCodeCamp|iOS|macOS|eBay)$/.test(word))return word;
+       if(index>0&&str.slice(0,index).trim()&&minor.test(word)&&/[a-z]/i.test(str.slice(index+word.length)))return word.toLowerCase();
+       return word[0].toUpperCase()+word.slice(1);
+     });
+     if(part.data!==title)part.data=title;
+   }
+ }
+ function refresh(root){
+   if(root.nodeType!==1)return;
+   format(root);root.querySelectorAll(controls).forEach(format);
+ }
+ refresh(document.documentElement);
+ new MutationObserver(records=>{for(const record of records){
+   format(record.target);record.addedNodes.forEach(refresh);
+ }}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script></body></html>
